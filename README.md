@@ -1,7 +1,7 @@
 # PazarTR: BIL372 Veritabanı Sistemleri Projesi
 
 C2C/B2C listing platform with **"Param Güvende"** (escrow) purchases.
-**Java 21 Swing + JDBC → PostgreSQL 16.** Team: Kaan Zor, Nuh Yusuf Sabırer.
+**Java 21 Swing + JDBC → PostgreSQL 16.** Team: [Kaan Zor](https://github.com/KaanPasha1707), [Nuh Yusuf Sabırer](https://github.com/nuhsabirer).
 
 **Runs anywhere with only Java 21:** PostgreSQL 16 is packed inside the jar and starts by itself
 (no Docker, no database install). The first start creates the database and loads the demo data
@@ -44,3 +44,10 @@ scripts/    paketle.ps1 (build the zip), reset-db.sh (optional Docker setup)
 docs/       guides, design decisions, report
 docker-compose.yml   optional: PostgreSQL in Docker (use the app with --harici)
 ```
+
+## Team & Contributions
+
+Detailed file-level breakdown is available in [`docs/WORKFLOW_SPLIT.md`](docs/WORKFLOW_SPLIT.md).
+
+* **Kaan Zor ([@KaanPasha1707](https://github.com/KaanPasha1707)):** Synthetic data generator (`generate.py`) and bulk loading (`COPY`), index design & `EXPLAIN ANALYZE` benchmarks, reporting views, 8 analytical SQL queries and discovery, listing detail, favorites, messaging, notifications and store analytics modules.
+* **Nuh Yusuf Sabırer ([@nuhsabirer](https://github.com/nuhsabirer)):** Database schema, constraints and triggers, transactional workflows (registration, wallet, escrow purchase, shipping, delivery confirmation, refund, listing wizard/management), admin moderation & escrow screens, role-based access control and concurrency tests.
