@@ -1,0 +1,11 @@
+.env
+app/target/
+.venv/
+__pycache__/
+*.pyc
+.idea/
+*.iml
+.vscode/
+photos/
+analytics/out/
+dist/

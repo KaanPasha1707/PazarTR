@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PazarTR · Kurulum ve Demo Kılavuzu</title>
+<style>
+  :root { --ink:#1d2430; --muted:#5a6475; --line:#d9dee7; --accent:#2e4a7d; --ok:#1e7b34; --bad:#a51d2d;
+          --soft:#f3f6fa; --warn:#fff6dc; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font:15px/1.55 "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", Arial, sans-serif; }
+  main { max-width: 940px; margin: 0 auto; padding: 28px 22px 60px; }
+  h1 { font-size: 30px; margin: 0 0 4px; color: var(--accent); }
+  h2 { font-size: 21px; margin: 38px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line); color: var(--accent); }
+  h3 { font-size: 16.5px; margin: 22px 0 6px; }
+  p { margin: 8px 0; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  code, kbd, .mono { font-family: Consolas, "Cascadia Mono", "DejaVu Sans Mono", monospace; font-size: 13.5px; }
+  code { background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  pre { background: #1f2733; color: #e8edf5; padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 13.5px; }
+  pre code { background: none; border: 0; padding: 0; color: inherit; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 9px; border-bottom: 1px solid var(--line); }
+  th { background: var(--soft); font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; background: #fff; }
+  .card h3 { margin-top: 4px; }
+  .note { background: var(--soft); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+  .warn { background: var(--warn); border-left: 4px solid #c58a00; padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+  .step { counter-increment: s; }
+  ol.steps { padding-left: 22px; }
+  ol.steps li { margin: 6px 0; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 10px; background: #e7edf7; color: var(--accent); white-space: nowrap; }
+  .tag.sql { background: #eaf6ec; color: var(--ok); }
+  .tag.app { background: #e7edf7; color: var(--accent); }
+  .tag.err { background: #fde8e7; color: var(--bad); }
+  .toc { columns: 2; padding-left: 18px; margin: 6px 0 0; }
+  .toc li { margin: 2px 0; }
+  .small { font-size: 13px; color: var(--muted); }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } .toc { columns: 1; } }
+  @media print {
+    body { font-size: 12.5px; }
+    main { padding: 0; max-width: none; }
+    h2 { break-after: avoid; }
+    table, .card, pre, .note, .warn { break-inside: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>PazarTR · Kurulum ve Demo Kılavuzu</h1>
+<p class="sub">BIL372 Veritabanı Sistemleri dönem projesi · Kaan Zor, Nuh Yusuf Sabırer<br>
+İlan ve <b>Param Güvende</b> (escrow) alışveriş platformu · Java 21 Swing + JDBC + PostgreSQL 16</p>
+
+<div class="note"><b>Kısaca:</b> Bu paket tek başına çalışır. Bilgisayarda yalnızca <b>Java 21</b> olması yeter.
+PostgreSQL 16 sunucusu uygulamanın içinde gelir; Docker veya ayrı bir PostgreSQL kurulumu <b>gerekmez</b>.
+İlk açılışta veritabanı kendiliğinden kurulur ve rapordaki örnek veri (3.000 kullanıcı, 6.000 ilan,
+744 sipariş, 300.000 görüntülenme kaydı) yüklenir.</div>
+
+<ol class="toc">
+  <li><a href="#baslangic">Hızlı başlangıç (Windows / Linux)</a></li>
+  <li><a href="#panel">Kontrol Paneli ve giriş bilgileri</a></li>
+  <li><a href="#gereksinim">Rapor gereksinimleri: nerede görülür?</a></li>
+  <li><a href="#demo">Önerilen demo (yaklaşık 20 dakika)</a></li>
+  <li><a href="#konsol">SQL Konsolu</a></li>
+  <li><a href="#test">Otomatik testler</a></li>
+  <li><a href="#mimari">Mimari ve dosyalar</a></li>
+  <li><a href="#sorun">Sorun giderme</a></li>
+  <li><a href="#ileri">İleri düzey: kendi PostgreSQL'iniz, Docker, pgAdmin</a></li>
+</ol>
+
+<!-- ===================================================================== -->
+<h2 id="baslangic">1. Hızlı başlangıç</h2>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Windows 10 / 11</h3>
+    <ol class="steps">
+      <li><b>Java 21</b> yoksa: <a href="https://adoptium.net/temurin/releases/?version=21&amp;os=windows&amp;arch=x64&amp;package=jdk">adoptium.net</a>
+        → <i>Temurin 21 (LTS)</i>, <b>JDK</b>, <code>.msi</code> indirip kurun (varsayılan seçenekler yeterli).</li>
+      <li><code>PazarTR.zip</code> dosyasını bir klasöre <b>çıkarın</b> (sağ tık → <i>Tümünü ayıkla</i>). Zip'in içinden çalıştırmayın.</li>
+      <li><code>PazarTR-Baslat-Windows.bat</code> dosyasına <b>çift tıklayın</b>.</li>
+    </ol>
+    <p class="small">Java bulunamazsa bu dosya indirme sayfasını kendisi açar. Windows "bilinmeyen yayımcı"
+      uyarısı gösterirse <i>Ek bilgi → Yine de çalıştır</i>.</p>
+  </div>
+  <div class="card">
+    <h3>Linux (Ubuntu / Mint / Debian)</h3>
+    <ol class="steps">
+      <li><code>sudo apt install openjdk-21-jre</code><br><span class="small">(Fedora: <code>sudo dnf install java-21-openjdk</code>.
+        "headless" sürüm pencere açamaz; masaüstü sürümü gerekir.)</span></li>
+      <li><code>unzip PazarTR.zip &amp;&amp; cd PazarTR</code></li>
+      <li><code>bash pazartr-baslat-linux.sh</code> <span class="small">(sudo <b>olmadan</b>)</span></li>
+    </ol>
+    <p class="small">Paket Windows ve Linux x86-64 içindir (Apple Silicon / ARM için
+      <a href="#ileri">İleri düzey</a> bölümüne bakın).</p>
+  </div>
+</div>
+
+<p><b>İlk açılış 1-2 dakika sürer:</b> küçük bir pencerede "PostgreSQL 16 ilk kez hazırlanıyor…" ve
+"Veri yükleniyor (18/18)…" yazar. Sonraki açılışlar birkaç saniyedir. Ardından <b>PazarTR · Kontrol Paneli</b> açılır.</p>
+
+<!-- ===================================================================== -->
+<h2 id="panel">2. Kontrol Paneli ve giriş bilgileri</h2>
+
+<p>Kontrol Paneli demonun her parçasına tek tıkla ulaştırır. Her düğme <b>yeni bir pencere</b> açar, böylece
+satıcı ve alıcı yan yana çalışabilir. <b>Kontrol Panelini kapatmak</b> tüm pencereleri ve veritabanını kapatır
+(veriler silinmez).</p>
+
+<table>
+  <tr><th style="width:32%">Düğme</th><th>Ne yapar</th></tr>
+  <tr><td><b>Satıcı / Alıcı / Mağaza / Yönetici</b></td><td>O hesapla giriş yapmış bir uygulama penceresi açar. Satıcı ekranın sol yarısına, alıcı sağ yarısına yerleşir.</td></tr>
+  <tr><td>Giriş ekranı</td><td>Normal giriş penceresi: başka bir kullanıcıyla giriş veya <b>Kayıt Ol</b> (yeni kullanıcı / mağaza).</td></tr>
+  <tr><td><b>SQL Konsolu</b></td><td>Uygulama içinde bir psql: hazır demo sorguları + serbest SQL. Her pencere ayrı bir veritabanı oturumudur. Bkz. <a href="#konsol">§5</a>.</td></tr>
+  <tr><td><b>Eşzamanlılık gösterisi</b></td><td>Uygulamanın gerçek satın alma kodu 4 ayrı transaction olarak aynı anda çalışır; ilan satırındaki kilit sayesinde yalnızca 1 alıcı satın alır.</td></tr>
+  <tr><td><b>Otomatik testleri çalıştır</b></td><td>34 JUnit testini ayrı, geçici veritabanlarında çalıştırır ve sonucu gösterir (1-2 dk).</td></tr>
+  <tr><td><b>Verileri sıfırla</b></td><td>Şemayı <code>db/*.sql</code> dosyalarından yeniden kurar ve örnek veriyi yeniden yükler (~30 sn). Demoya baştan başlamak için.</td></tr>
+</table>
+
+<table>
+  <tr><th>Rol</th><th>E-posta</th><th>Parola</th><th>Not</th></tr>
+  <tr><td>Yönetici</td><td><code>admin@pazartr.com</code></td><td><code>Admin123!</code></td><td>Denetim, escrow havuzu, analitik + indeks karşılaştırması</td></tr>
+  <tr><td>Alıcı (Bireysel)</td><td><code>demo.alici@pazartr.com</code></td><td><code>Pazar123!</code></td><td>~250.000 TL bakiye; her durumda siparişi ve favorileri var</td></tr>
+  <tr><td>Satıcı (Bireysel)</td><td><code>demo.satici@pazartr.com</code></td><td><code>Pazar123!</code></td><td>Boş cüzdanla başlar</td></tr>
+  <tr><td>Mağaza</td><td><code>demo.magaza@pazartr.com</code></td><td><code>Pazar123!</code></td><td>Mağaza paneli ve performans istatistikleri</td></tr>
+  <tr><td colspan="4" class="small">Örnek verideki diğer tüm kullanıcıların parolası da <code>Pazar123!</code>.
+    Bireysel kullanıcılar hem Müşteri hem Satıcı panelini görür; Mağaza yalnızca Mağaza panelini; Yönetici yalnızca Yönetici panelini.
+    Her rolde "Hesabım" (Mesajlar, Bildirimler, Cüzdan &amp; Hesap) vardır.</td></tr>
+</table>
+
+<!-- ===================================================================== -->
+<h2 id="gereksinim">3. Rapor gereksinimleri: nerede görülür?</h2>
+
+<table>
+  <tr><th style="width:30%">Gereksinim</th><th>Uygulamada</th><th style="width:26%">SQL Konsolunda / test</th></tr>
+  <tr><td>19 tablo, ENUM'lar, PK/FK/UNIQUE/CHECK, ON DELETE kuralları</td><td>—</td><td>A1–A8; <code>\d ilan</code></td></tr>
+  <tr><td>Ayrık + tam özelleştirme (İLAN → Vasıta / Emlak / İkinci El)</td><td>Yeni İlan sihirbazı ilanı ve alt tablo satırını birlikte ekler</td><td>A7, D1, D2, D10</td></tr>
+  <tr><td>Transaction mimarisi (BEGIN / COMMIT / ROLLBACK)</td><td>Kayıt, bakiye yükleme, satın alma, kargo, teslim onayı, iade, ilan sihirbazı</td><td>C1, C2; <i>TransactionFlowsTest</i></td></tr>
+  <tr><td>Eşzamanlılık: iki alıcı aynı ilanı alamaz (<code>SELECT … FOR UPDATE</code>)</td><td>Kontrol Paneli → Eşzamanlılık gösterisi</td><td>C3–C8 (iki konsol)</td></tr>
+  <tr><td>Param Güvende: havuz hesabı (escrow), bloke → satıcıya aktarım / iade</td><td>Demo B4–B8</td><td>B4, B7, B8, F2</td></tr>
+  <tr><td>Trigger'lar: fiyat geçmişi + bildirim, durum bildirimi, sahibin bakışı loglanmaz, finansal kayıt silinemez, kategori döngüsü</td><td>Fiyat güncelle → alıcıya bildirim; siparişi olan ilanı silmeye çalış</td><td>A5, B2, B3, D3, D5, D9, D12</td></tr>
+  <tr><td>Görüntüler (VIEW)</td><td>Yönetici → Escrow Havuzu ekranı <code>v_escrow_bekleyen</code> görüntüsünü okur</td><td>G1–G5, G11 (6 view)</td></tr>
+  <tr><td>Rol bazlı erişim güvenliği (GRANT / REVOKE)</td><td>Her uygulama penceresi, kullanıcının rolüne uygun veritabanı kullanıcısıyla bağlanır (pencere başlığının altında yazar: <code>pazartr_musteri</code> / <code>pazartr_yonetici</code>)</td><td>G6–G12; <i>DemoScenariosTest</i></td></tr>
+  <tr><td>≥ 250.000 satırlık log, toplu yükleme (COPY)</td><td>—</td><td>A4 (300.000 satır)</td></tr>
+  <tr><td>8 karmaşık analitik sorgu (CTE, pencere fonksiyonları, LATERAL)</td><td>Yönetici → Analitik &amp; İndeks</td><td>E1–E8</td></tr>
+  <tr><td>İndeksli / indekssiz karşılaştırma, EXPLAIN (maliyet, plan)</td><td>Yönetici → Analitik &amp; İndeks → 9. İndeksli / indekssiz</td><td>E9–E11</td></tr>
+  <tr><td>Menüler 1.1–1.4 (giriş/kayıt, mesajlar, bildirimler, cüzdan)</td><td>Giriş ekranı, Hesabım sekmesi</td><td>—</td></tr>
+  <tr><td>Menüler 2.1–2.4 (ilan keşfi + filtreler, detay + satın alma, siparişlerim + kargo takip, favoriler)</td><td>Alıcı → Müşteri Paneli</td><td>B2–B7</td></tr>
+  <tr><td>Menüler 3.1–3.4 (yeni ilan, ilanlarım, gelen siparişler + kargo, performans)</td><td>Satıcı / Mağaza → Satıcı Paneli</td><td>B1, B3, B6</td></tr>
+  <tr><td>Menüler 4.1–4.3 (ilan ve kategori denetimi, escrow havuzu, analitik)</td><td>Yönetici → Yönetici Paneli</td><td>B8, E1–E11</td></tr>
+  <tr><td>PTT il / ilçe / mahalle listesi (yazım farkı olmasın)</td><td>Kayıt ve ilan adreslerinde açılır listeler (81 il, 973 ilçe, 73.305 mahalle)</td><td>—</td></tr>
+</table>
+
+<!-- ===================================================================== -->
+<h2 id="demo">4. Önerilen demo (yaklaşık 20 dakika)</h2>
+
+<p><b>Hazırlık (1 dk):</b> Kontrol Paneli → <b>Satıcı</b> ve <b>Alıcı</b> düğmeleri (iki pencere yan yana) → <b>SQL Konsolu</b>.
+Temiz bir başlangıç isterseniz önce <b>Verileri sıfırla</b>.
+Konsolda bir senaryoyu soldan seçip <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (veya ▶ Çalıştır) ile çalıştırın.</p>
+
+<h3>A · Veritabanı tasarımı (2 dk) <span class="tag sql">SQL Konsolu</span></h3>
+<ol class="steps">
+  <li><b>A1</b> tablolar · <b>A2</b> sayılar (19 tablo, 20 trigger, 27 FK, 13 ENUM, 6 view, 3 yetki rolü) · <b>A3</b> <code>\d ilan</code> (sütunlar, kısıtlar, indeksler, trigger'lar ayrı sekmelerde).</li>
+  <li><b>A4</b> satır sayıları (300.000 log) · <b>A7</b> her ilanın tam olarak bir alt tablo satırı var.</li>
+</ol>
+
+<h3>B · Uçtan uca Param Güvende alışverişi (8 dk) <span class="tag app">Uygulama</span> + <span class="tag sql">SQL</span></h3>
+<table>
+  <tr><th style="width:5%">#</th><th>Uygulamada</th><th style="width:22%">Kanıt (konsol)</th></tr>
+  <tr><td>B1</td><td><b>Satıcı</b> → Satıcı Paneli → <b>Yeni İlan</b>: tip <i>İkinci El / Sıfır Alışveriş</i>, kategori <i>Cep Telefonu</i> → İleri →
+    Başlık <code>Demo iPhone 13</code>, açıklama, fiyat <code>30000</code>, ürün durumu, kargo desi <code>2</code>, ✔ <i>Param Güvende</i> → İleri →
+    ✔ <i>Kayıtlı adresimi kullan</i> → İleri → <b>Yayınla</b>.</td><td>B1: ilan + alt tablo satırı tek transaction'da</td></tr>
+  <tr><td>B2</td><td><b>Alıcı</b> → Müşteri Paneli → İlan Keşfi: kelime <code>Demo iPhone</code> → <b>Ara</b> → çift tık. Detayda <b>Favoriye Ekle</b> ve
+    <b>Satıcıya Mesaj Gönder</b>. Sonra <b>Satıcı</b> kendi ilanını açar (İlanlarım → çift tık).</td><td>B2: yalnızca alıcının bakışı loglandı</td></tr>
+  <tr><td>B3</td><td><b>Satıcı</b> → İlanlarım → ilanı seç → <b>Fiyat Güncelle</b> → <code>27500</code>. Alıcı → Hesabım → Bildirimler.</td><td>B3: fiyat geçmişi + bildirim trigger ile</td></tr>
+  <tr><td>B4</td><td><b>Alıcı</b> ilanı açar → <b>Param Güvende ile Al</b> → <i>Kargo ile</i>.</td><td>B4: sipariş, havuz = Blokede, hareket = Bloke, ilan = Satildi</td></tr>
+  <tr><td>B5</td><td><b>Alıcı</b> → Siparişlerim → <b>Teslim Aldım - Onayla</b>: <span class="tag err">hata</span> "Satıcı ürünü henüz kargoya vermedi." Hiçbir şey değişmez.</td><td>—</td></tr>
+  <tr><td>B6</td><td><b>Satıcı</b> → Gelen Siparişler → <b>Kargoya Ver</b> (<code>Yurtiçi Kargo</code>, <code>YK1234567890</code>) → <b>Kargo Durumunu Güncelle</b> → <i>DagitimaCikti</i>.</td><td>B6: kargo satırı + sipariş Kargolandi</td></tr>
+  <tr><td>B7</td><td><b>Alıcı</b> → Siparişlerim → <b>Teslim Aldım - Onayla</b>. Satıcı → Hesabım → Cüzdan: bakiye 0 → 27.500 TL.</td><td>B7: havuz SaticiyaAktarildi, bakiyeler</td></tr>
+  <tr><td>B8</td><td>Kontrol Paneli → <b>Yönetici</b> → Escrow Havuzu (en eski bekleyen en üstte) → bir sipariş → <b>Alıcıya İade Et</b>.</td><td>B8: iade, sipariş Iptal, ilan tekrar Yayinda</td></tr>
+</table>
+
+<h3>C · Transaction ve eşzamanlılık (3 dk)</h3>
+<ol class="steps">
+  <li><b>C1</b> <span class="tag err">hata</span>: bakiyeden 100 milyon düşmeye çalışır, CHECK reddeder, her şey geri alınır. <b>C1b</b>: bakiye aynı.</li>
+  <li><b>C2</b>: satın alma transaction'ının 6 adımı SQL olarak, her adımın sonucu görünür; sonda ROLLBACK.</li>
+  <li><b>Kilit (iki konsol):</b> Kontrol Paneli → SQL Konsolu'nu <b>iki kez</b> açın. 1. pencerede <b>C3</b> (ilanı kilitle),
+    2. pencerede <b>C4</b>: sorgu <i>"⏳ Çalışıyor… kilit bekleniyor"</i> durumunda kalır. İsterseniz 3. bir konsolda <b>C8</b> kimin kimi beklediğini gösterir.
+    1. pencerede <b>C5</b> (sat + COMMIT): 2. pencere hemen devam eder ve <code>Satildi</code> görür. 2. pencerede <b>C6</b> (ROLLBACK), sonra <b>C7</b> (temizlik).</li>
+  <li>Kontrol Paneli → <b>Eşzamanlılık gösterisi</b>: 4 alıcı, 1 ilan → tam olarak 1 sipariş; diğer üçünün bakiyesi değişmez.</li>
+</ol>
+
+<h3>D · Bütünlük kuralları (3 dk) <span class="tag err">hepsi hata vermeli</span></h3>
+<p>Konsolda <b>D1–D12</b>. Beklenen hata gelince konsol yeşil bir şeritte <i>"✔ Beklenen hata alındı: kural çalıştı"</i> yazar.
+Ayrık özelleştirme (D1), tam özelleştirme COMMIT'te (D2), finansal kayıt silinemez (D3), kendi ilanını satın alamaz (D4),
+kategori döngüsü (D5), RESTRICT (D6), CHECK'ler (D7, D8), satılmış ilanın fiyatı (D9), ilan tipi sabit (D10), UNIQUE (D11),
+sahibin bakışı sessizce atlanır (D12, hata değil: 0 satır).</p>
+<p>Uygulamada: <b>Satıcı</b> → İlanlarım → siparişi olan bir ilan → <b>Sil</b>: ilan silinmez, finansal geçmişi olduğu için pasife alınır.</p>
+
+<h3>E · Analitik ve indeks performansı (4 dk)</h3>
+<ol class="steps">
+  <li><b>Yönetici</b> → Yönetici Paneli → <b>Analitik &amp; İndeks</b>: soldan her raporu seçip <b>Çalıştır</b>. Rapor 4'te
+    <i>En çok görüntüleneni seç</i> → İl = <code>İstanbul</code>: görüntüleyenler ve il dağılımı.</li>
+  <li>Aynı ekranda <b>9. İndeksli / indekssiz sorgu performansı</b> → <b>Karşılaştırmayı Çalıştır</b> (~15 sn): 5 sorgu için süre, maliyet,
+    plan düğümü ve log ölçekli grafik. İndekssiz ölçüm: indeksler bir transaction içinde DROP edilir, ölçülür, ROLLBACK (indeksler kaybolmaz).</li>
+  <li>Konsolda <b>E9</b> (Index Only Scan, ~1 ms) ve <b>E10</b> (Seq Scan, onlarca kat yavaş) planlarını yan yana gösterin; <b>E11</b> indeksler yerinde.</li>
+</ol>
+
+<h3>G · View'lar ve rol bazlı güvenlik (2 dk) <span class="tag sql">SQL Konsolu</span></h3>
+<ol class="steps">
+  <li><b>G1</b> 6 view · <b>G3</b> <code>v_siparis_ozet</code> (5 tablo tek satırda) · <b>G4</b> Escrow ekranının okuduğu <code>v_escrow_bekleyen</code>.</li>
+  <li><b>G6</b> roller: <code>rol_yonetici</code>, <code>rol_musteri</code>, <code>rol_analist</code> ve giriş kullanıcıları · <b>G7</b> yetki tablosu (S/I/U/D).</li>
+  <li><b>G8</b>, <b>G9</b>, <b>G10</b> <span class="tag err">hata</span>: müşteri kategori değiştiremez, finansal kayıt silemez; analist ham tabloyu okuyamaz (permission denied, 42501).
+    <b>G11</b>: analist aynı veriyi view üzerinden okur. <b>G12</b>: <code>REVOKE</code> transaction içinde uygulanır, erişim anında kesilir, ROLLBACK ile geri gelir.</li>
+  <li>Uygulamada: Alıcı penceresinin üstünde <i>veritabanı kullanıcısı: pazartr_musteri</i>, Yönetici penceresinde <i>pazartr_yonetici</i> yazar.</li>
+</ol>
+
+<!-- ===================================================================== -->
+<h2 id="konsol">5. SQL Konsolu</h2>
+<ul>
+  <li>Solda gruplanmış ~60 hazır sorgu (A–G); her birinin üstünde ne gösterdiği ve <b>beklenen sonuç</b> yazar.</li>
+  <li>Kendi SQL'inizi de yazabilirsiniz; birden çok komut <code>;</code> ile ayrılır. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> çalıştırır.</li>
+  <li>psql komutları: <code>\dt</code>, <code>\d tablo</code>, <code>\di</code>, <code>\df</code>, <code>\dT</code>, <code>\?</code> ve
+    <code>SORGU \gset</code> + <code>:degisken</code>.</li>
+  <li>Varsayılan olarak her komut kendi başına commit edilir. <code>BEGIN</code> yazınca transaction açık kalır; sağ üstte
+    <b>● Transaction AÇIK</b> yazar, <b>COMMIT</b> / <b>ROLLBACK</b> düğmeleri kapatır.</li>
+  <li>Bir betik kendi açtığı transaction'da hata alırsa konsol onu otomatik geri alır (ROLLBACK).</li>
+  <li>Sonuçlar sekmelerde; <code>EXPLAIN</code> çıktısı "Plan" sekmesinde düz metin olarak görünür.</li>
+</ul>
+
+<!-- ===================================================================== -->
+<h2 id="test">6. Otomatik testler</h2>
+<p>Kontrol Paneli → <b>Otomatik testleri çalıştır</b> veya <code>Testleri-Calistir-Windows.bat</code> /
+<code>bash testleri-calistir-linux.sh</code>. Maven gerekmez. Her test sınıfı kendi geçici PostgreSQL sunucusunu açar ve
+şemayı aynı <code>db/*.sql</code> dosyalarından kurar; demo verisine dokunulmaz. Beklenen sonuç: <b>34 testin hepsi başarılı</b>.</p>
+<table>
+  <tr><th>Test sınıfı</th><th>Sayı</th><th>Neyi kanıtlar</th></tr>
+  <tr><td>TransactionFlowsTest</td><td>13</td><td>Kayıt, bakiye yükleme, satın alma, kargo, teslim onayı, iade, ilan sihirbazı, silme: her biri ya tamamen işler ya tamamen geri alınır. Müşteri işlemleri <code>pazartr_musteri</code>, iade <code>pazartr_yonetici</code> kullanıcısıyla çalışır. <b>4 alıcı aynı ilana yarışır → tam 1 sipariş.</b></td></tr>
+  <tr><td>SchemaRulesTest</td><td>7</td><td>Her trigger ve kısıt (özelleştirme, döngü, silinemeyen finansal kayıtlar, …) doğrudan SQL ile.</td></tr>
+  <tr><td>SeedAndAnalyticsTest</td><td>7</td><td>300.000 satırlık veri tüm kurallara uyar (bakiye = hareketler toplamı, …); 8 analitik sorgu; indeks karşılaştırması; her rolün her ekranı açılır.</td></tr>
+  <tr><td>DemoScenariosTest</td><td>7</td><td>SQL Konsolundaki her hazır sorgu beklenen sonucu verir; iki konsollu kilit gerçekten bekler; eşzamanlılık gösterisinde 1 kazanan; her view dolu; her rol kullanıcısı yalnızca kendi yetkisini kullanabilir.</td></tr>
+</table>
+
+<!-- ===================================================================== -->
+<h2 id="mimari">7. Mimari ve dosyalar</h2>
+<pre><code>┌─────────────────────────┐  JDBC  ┌────────────────────────────────┐
+│ Java 21 Swing uygulaması │ ─────► │ PostgreSQL 16 (uygulama içinde) │
+│ ui → service → db        │        │ 19 tablo · 20 trigger · 300k log │
+└─────────────────────────┘        └────────────────────────────────┘</code></pre>
+<ul>
+  <li><b>ui/</b> Swing ekranları (rol bazlı) · <b>service/</b> iş kuralları ve transaction'lar · <b>db/</b> bağlantı ve
+    <code>Database.tx(...)</code> (BEGIN → iş → COMMIT, herhangi bir hatada ROLLBACK). Giriş yapan kullanıcının rolüne göre veritabanına <code>pazartr_musteri</code> veya <code>pazartr_yonetici</code> kullanıcısıyla bağlanılır (<code>ui/AppContext.java</code>).</li>
+  <li><code>kaynak-kod/db/01_schema.sql</code> tablolar ve kısıtlar · <code>02_triggers.sql</code> trigger'lar ·
+    <code>03_indexes.sql</code> indeksler · <code>04_reference_data.sql</code> kategoriler + yönetici · <code>05_views.sql</code> 6 view · <code>06_roles.sql</code> roller ve GRANT/REVOKE.</li>
+  <li><code>kaynak-kod/app/src/main/java/tr/pazartr/service/OrderService.java</code>: Param Güvende satın alma, kargo, onay, iade.</li>
+  <li><code>kaynak-kod/app/src/main/resources/analytics.sql</code>: 8 analitik sorgu.</li>
+  <li><code>kaynak-kod/seed/generate.py</code>: sentetik veri üreteci (Python). Çıktısı <code>seed/bundle/</code> içinde,
+    uygulama bunu <code>COPY</code> ile tek transaction'da yükler; tarihleri yükleme gününe kaydırır, böylece "son 30 gün" raporları her gün dolu olur.</li>
+  <li>Ayrıntılı tasarım kararları: <code>kaynak-kod/docs/DESIGN_DECISIONS.md</code> · nasıl çalışır: <code>kaynak-kod/docs/HOW_IT_WORKS.md</code>.</li>
+</ul>
+<p class="small">Gömülü sunucu: gerçek PostgreSQL 16.4 ikili dosyaları <code>PazarTR.jar</code> içinde gelir
+(<i>io.zonky embedded-postgres</i>). İlk açılışta çalışma klasörüne açılır, <code>localhost:54329</code> portunu dinler
+(5432 değil; bilgisayarda kurulu bir PostgreSQL ile çakışmaz). Veriler: Windows'ta <code>%LOCALAPPDATA%\PazarTR</code>,
+Linux'ta <code>~/.local/share/pazartr</code>. Tamamen kaldırmak için uygulamayı kapatıp bu klasörü silmeniz yeterli.</p>
+
+<!-- ===================================================================== -->
+<h2 id="sorun">8. Sorun giderme</h2>
+<table>
+  <tr><th style="width:36%">Belirti</th><th>Çözüm</th></tr>
+  <tr><td>.bat açılıp hemen kapanıyor / "Java bulunamadı"</td><td>Java 21 JDK'yı kurun (<a href="#baslangic">§1</a>), sonra tekrar çift tıklayın. Kurulumda "PATH'e ekle" seçeneği varsayılan olarak açıktır.</td></tr>
+  <tr><td>"Java sürümü: 1.8 / 17 …"</td><td>Eski Java önde. Java 21 kurun; Windows'ta kurulumdan sonra yeni bir pencere açın. Linux: <code>sudo update-alternatives --config java</code>.</td></tr>
+  <tr><td>"PazarTR başlatılamadı"</td><td>Mesajdaki <code>postgres.log</code> dosyasına bakın. En sık sebep: zip içinden çalıştırmak (önce çıkarın) veya yönetici olarak çalıştırmak (normal kullanıcıyla çalıştırın).</td></tr>
+  <tr><td>İlk açılış çok uzun</td><td>Normalde 1-2 dk. Antivirüs ilk açılışta PostgreSQL dosyalarını taradığı için uzayabilir; bekleyin.</td></tr>
+  <tr><td>Linux: pencere açılmıyor, <i>HeadlessException</i></td><td><code>openjdk-21-jre-headless</code> yerine <code>openjdk-21-jre</code> kurun; masaüstü oturumunda çalıştırın.</td></tr>
+  <tr><td>Linux: "root olarak çalıştırmayın"</td><td>PostgreSQL güvenlik nedeniyle root ile çalışmaz; betiği normal kullanıcıyla çalıştırın.</td></tr>
+  <tr><td>Veriler karıştı / demo yarıda kaldı</td><td>Kontrol Paneli → <b>Verileri sıfırla</b>.</td></tr>
+  <tr><td>Uygulama donmuş gibi, veritabanı açık kaldı</td><td>Görev Yöneticisi'nden Java'yı kapatıp tekrar başlatın; PazarTR önceki oturumdan kalan sunucuyu bulur, kapatır ve yeniden başlatır.</td></tr>
+  <tr><td>Sıfırdan kurulum istiyorum</td><td>Uygulamayı kapatın, <code>%LOCALAPPDATA%\PazarTR</code> (Linux: <code>~/.local/share/pazartr</code>) klasörünü silin, tekrar başlatın.</td></tr>
+</table>
+
+<!-- ===================================================================== -->
+<h2 id="ileri">9. İleri düzey (isteğe bağlı)</h2>
+<h3>pgAdmin / psql / DBeaver ile bağlanmak</h3>
+<p>Uygulama açıkken: sunucu <code>localhost</code>, port <code>54329</code>, veritabanı <code>pazartr</code>, kullanıcı <code>pazartr</code> (şema sahibi), parola <code>pazartr</code>. Rol kullanıcıları da aynı parolayla bağlanabilir: <code>pazartr_yonetici</code>, <code>pazartr_musteri</code>, <code>pazartr_analist</code> (yalnızca view okur).</p>
+<h3>Kendi PostgreSQL'iniz veya Docker ile</h3>
+<p>Uygulama <code>--harici</code> parametresiyle gömülü sunucu yerine <code>PGHOST / PGPORT / PGDATABASE / PGUSER / PGPASSWORD</code>
+ortam değişkenlerindeki (varsayılan <code>localhost:5432</code>, <code>pazartr/pazartr</code>) veritabanını kullanır. Veritabanı boşsa
+şemayı ve örnek veriyi kendisi yükler.</p>
+<pre><code>cd kaynak-kod
+docker compose up -d db                  # PostgreSQL 16, şema otomatik kurulur
+cd ..
+java -jar PazarTR.jar --harici           # boşsa örnek veriyi yükler</code></pre>
+<h3>Kaynak koddan derlemek</h3>
+<pre><code>cd kaynak-kod/app
+mvn package            # JDK 21 + Maven 3.8+; 32 testi de çalıştırır → target/pazartr.jar
+java -jar target/pazartr.jar</code></pre>
+<p class="small">Apple Silicon / ARM: paket yalnızca Windows ve Linux x86-64 PostgreSQL ikili dosyalarını içerir. Bu durumda Docker yolunu
+(<code>--harici</code>) kullanın.</p>
+
+<h3>Paket içeriği</h3>
+<table>
+  <tr><td><code>PazarTR-Baslat-Windows.bat</code> · <code>pazartr-baslat-linux.sh</code></td><td>Başlatıcılar</td></tr>
+  <tr><td><code>PazarTR.jar</code></td><td>Uygulama + gömülü PostgreSQL 16 + şema + örnek veri + PTT adres listesi</td></tr>
+  <tr><td><code>Testleri-Calistir-*</code> · <code>lib/</code></td><td>Otomatik testler (JUnit 5, 34 test)</td></tr>
+  <tr><td><code>rapor/</code></td><td>Ara rapor ve son rapor (PDF)</td></tr>
+  <tr><td><code>kaynak-kod/</code></td><td>Tüm kaynak kod: <code>app/</code> (Java), <code>db/</code> (SQL), <code>seed/</code> (veri üreteci), <code>docs/</code>, Docker dosyaları</td></tr>
+</table>
+
+</main>
+</body>
+</html>

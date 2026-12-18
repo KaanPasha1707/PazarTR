@@ -1,0 +1,37 @@
+PazarTR - BIL372 Veritabani Sistemleri projesi
+Kaan Zor, Nuh Yusuf Sabirer
+================================================================
+
+AYRINTILI KILAVUZ: KILAVUZ.html (tarayicida acin) veya KILAVUZ.pdf
+
+HIZLI BASLANGIC (yalnizca Java 21 gerekir; Docker veya PostgreSQL KURMAYIN)
+
+  Windows:
+    1. Java 21 yoksa: https://adoptium.net  ->  "Temurin 21 (LTS)" JDK .msi indirip kurun.
+    2. Zip'i bir klasore cikarin (zip icinden calistirmayin).
+    3. "PazarTR-Baslat-Windows.bat" dosyasina cift tiklayin.
+
+  Linux (Ubuntu / Mint / Debian):
+    1. sudo apt install openjdk-21-jre
+    2. unzip PazarTR.zip && cd PazarTR
+    3. bash pazartr-baslat-linux.sh
+
+  Ilk acilista gomulu PostgreSQL 16 hazirlanir ve ornek veri (300.000 satir)
+  yuklenir: 1-2 dakika. Sonra "PazarTR - Kontrol Paneli" penceresi acilir.
+
+GIRIS BILGILERI
+  Yonetici : admin@pazartr.com        / Admin123!
+  Alici    : demo.alici@pazartr.com   / Pazar123!
+  Satici   : demo.satici@pazartr.com  / Pazar123!
+  Magaza   : demo.magaza@pazartr.com  / Pazar123!
+  (Kontrol Panelindeki dugmeler bu hesaplarla otomatik giris yapar.)
+
+OTOMATIK TESTLER
+  Kontrol Paneli -> "Otomatik testleri calistir"
+  veya  Testleri-Calistir-Windows.bat  /  bash testleri-calistir-linux.sh
+
+KLASORLER
+  PazarTR.jar   uygulama + gomulu PostgreSQL 16 + sema (db/*.sql) + ornek veri
+  lib/          otomatik testler (JUnit)
+  rapor/        ara rapor ve son rapor (PDF)
+  kaynak-kod/   tum kaynak kod: app/ (Java), db/ (SQL), seed/ (veri ureteci), docs/

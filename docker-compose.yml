@@ -1,0 +1,44 @@
+# PazarTR: shared environment. Same on Linux / Windows / macOS.
+#   docker compose up -d db                       -> PostgreSQL 16 on localhost:5432 (schema auto-created on first start)
+#   docker compose --profile tools run --rm seed  -> synthetic data (Python bulk COPY, 250k+ view logs)
+#   docker compose down -v                        -> wipe everything (next "up" re-creates the schema)
+services:
+  db:
+    image: postgres:16
+    container_name: pazartr-db
+    environment:
+      POSTGRES_DB: ${PGDATABASE:-pazartr}
+      POSTGRES_USER: ${PGUSER:-pazartr}
+      POSTGRES_PASSWORD: ${PGPASSWORD:-pazartr}
+      TZ: Europe/Istanbul
+      PGTZ: Europe/Istanbul
+    ports:
+      - "${PGPORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pazartr -d pazartr"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  seed:
+    build: ./seed
+    profiles: ["tools"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: ${PGDATABASE:-pazartr}
+      PGUSER: ${PGUSER:-pazartr}
+      PGPASSWORD: ${PGPASSWORD:-pazartr}
+    volumes:
+      - ./data:/data:ro
+      - ./seed:/seed:ro
+    command: ["python", "/seed/generate.py", "--data-dir", "/data"]
+
+volumes:
+  pgdata:
